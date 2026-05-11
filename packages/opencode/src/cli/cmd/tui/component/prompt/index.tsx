@@ -1359,7 +1359,11 @@ export function Prompt(props: PromptProps) {
   }
 
   function clearPrompt() {
-    if (store.prompt.input.trim().length >= DRAFT_RETENTION_MIN_CHARS || store.prompt.parts.length > 0) {
+    const hasPrompt = store.prompt.input.length > 0 || store.prompt.parts.length > 0
+    const shouldSave = kv.get("clear_prompt_save_history", false)
+      ? hasPrompt
+      : store.prompt.input.trim().length >= DRAFT_RETENTION_MIN_CHARS || store.prompt.parts.length > 0
+    if (shouldSave) {
       history.append({
         ...store.prompt,
         mode: store.mode,
